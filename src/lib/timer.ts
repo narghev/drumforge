@@ -19,6 +19,7 @@ export function useCountdown({ totalSeconds, running, onZero }: UseCountdownOpti
   }
 
   const onZeroRef = useRef(onZero);
+  const notified = useRef(false);
 
   useEffect(() => {
     onZeroRef.current = onZero;
@@ -27,16 +28,19 @@ export function useCountdown({ totalSeconds, running, onZero }: UseCountdownOpti
   useEffect(() => {
     if (!running) return;
     const id = setInterval(() => {
-      setRemaining((r) => {
-        if (r <= 1) {
-          onZeroRef.current?.();
-          return 0;
-        }
-        return r - 1;
-      });
+      setRemaining((r) => Math.max(0, r - 1));
     }, 1000);
     return () => clearInterval(id);
   }, [running]);
+
+  useEffect(() => {
+    if (remaining > 0) {
+      notified.current = false;
+    } else if (running && totalSeconds > 0 && !notified.current) {
+      notified.current = true;
+      onZeroRef.current?.();
+    }
+  }, [remaining, running, totalSeconds]);
 
   const reset = useCallback(() => setRemaining(totalSeconds), [totalSeconds]);
 
