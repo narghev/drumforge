@@ -13,8 +13,8 @@ function clamp(value: number, lo: number, hi: number): number {
 function normalizeConfig(config: ExerciseConfig): ExerciseConfig {
   const startRaw = Number(config.start);
   const endRaw = Number(config.end);
-  const start = clamp(Number.isFinite(startRaw) ? startRaw : 1, PYRAMID_MIN, PYRAMID_MAX);
-  const endCandidate = Number.isFinite(endRaw) ? endRaw : start;
+  const start = clamp(Number.isInteger(startRaw) ? startRaw : PYRAMID_MIN, PYRAMID_MIN, PYRAMID_MAX);
+  const endCandidate = Number.isInteger(endRaw) ? endRaw : start;
   const end = clamp(Math.max(endCandidate, start), start, PYRAMID_MAX);
   return { ...config, start, end };
 }
